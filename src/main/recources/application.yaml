@@ -1,0 +1,55 @@
+spring:
+  application:
+    name: athlete-link-chat-service
+  mvc:
+    servlet:
+      path: /api/v1
+  datasource:
+    username: ${POSTGRES_USER:admin}
+    password: ${POSTGRES_PASSWORD:admin}
+    url: ${POSTGRES_DB:jdbc:postgresql://localhost:5435/postgres}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+      naming:
+        physical-strategy: org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+    show-sql: false
+    open-in-view: false
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.UUIDDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+  flyway:
+    enabled: true
+    locations: classpath:database/migrations
+
+app:
+  kafka:
+    topics:
+      activity-request-changes: activity.request.changes
+      profile-changes: profile.changes
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger
+    operations-sorter: method
+    tags-sorter: alpha
+
+logging:
+  level:
+    root: INFO
+  file:
+    name: /logs/athletelink-chat-service.log
+  structured:
+    format:
+      file: ecs # Loki supports it
+    json:
+      exclude: ecs
