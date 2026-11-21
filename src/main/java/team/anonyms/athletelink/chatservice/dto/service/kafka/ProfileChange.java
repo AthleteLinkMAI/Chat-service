@@ -4,8 +4,13 @@ import team.anonyms.athletelink.chatservice.enums.MessagePolicy;
 
 import java.util.UUID;
 
+import jakarta.validation.constraints.NotNull;
+
 public record ProfileChange(
-        UUID userId,
-        MessagePolicy messagePolicy
+	@NotNull
+    UUID userId,
+
+	@NotNull
+    MessagePolicy messagePolicy
 ) {
 }

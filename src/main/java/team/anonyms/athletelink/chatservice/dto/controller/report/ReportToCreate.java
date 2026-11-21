@@ -10,7 +10,7 @@ public record ReportToCreate(
         @NotNull
         UUID responderId,
 
-        @Nullable
+        @NotNull
         UUID activityRequestId,
 
         @Nullable

@@ -1,18 +1,24 @@
 package team.anonyms.athletelink.chatservice.controller;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import team.anonyms.athletelink.chatservice.dto.controller.report.*;
 import team.anonyms.athletelink.chatservice.enums.UserRole;
-import team.anonyms.athletelink.chatservice.dto.controller.report.ReportControllerDto;
-import team.anonyms.athletelink.chatservice.dto.controller.report.ReportToCreate;
-import team.anonyms.athletelink.chatservice.dto.controller.report.ShortReportControllerDto;
+import team.anonyms.athletelink.chatservice.mapper.MessageMapper;
+import team.anonyms.athletelink.chatservice.service.ReportService;
 
 import java.util.List;
 import java.util.UUID;
 
 @RestController
 @RequestMapping("/report")
+@RequiredArgsConstructor
 public class ReportController {
+
+    private final ReportService reportService;
+    private final MessageMapper mapper;
+
     @ResponseStatus(HttpStatus.OK)
     @GetMapping("/all")
     public List<ShortReportControllerDto> getAllPaginatedShortReports(
@@ -20,7 +26,7 @@ public class ReportController {
             @RequestParam int page,
             @RequestParam int size
     ) {
-        return null;
+        return mapper.toShortReports(reportService.getAll(userRole, page, size));
     }
 
     @ResponseStatus(HttpStatus.OK)
@@ -29,7 +35,7 @@ public class ReportController {
             @RequestHeader("X-User-Role") UserRole userRole,
             @RequestParam UUID reportId
     ) {
-        return null;
+        return mapper.toReport(reportService.getById(userRole, reportId));
     }
 
     @ResponseStatus(HttpStatus.OK)
@@ -40,7 +46,7 @@ public class ReportController {
             @RequestParam int page,
             @RequestParam int size
     ) {
-        return null;
+        return mapper.toShortReports(reportService.getAllByUserId(userRole, userId, page, size));
     }
 
     @ResponseStatus(HttpStatus.CREATED)
@@ -49,7 +55,7 @@ public class ReportController {
             @RequestHeader("X-User-Id") UUID reportedId,
             @RequestBody ReportToCreate reportToCreate
     ) {
-        return null;
+        return mapper.toReport(reportService.create(reportedId, reportToCreate));
     }
 
     @ResponseStatus(HttpStatus.NO_CONTENT)
@@ -59,5 +65,6 @@ public class ReportController {
             @RequestHeader("X-User-Role") UserRole userRole,
             @PathVariable UUID responderId
     ) {
+        reportService.closeAllByResponder(userId, userRole, responderId);
     }
 }

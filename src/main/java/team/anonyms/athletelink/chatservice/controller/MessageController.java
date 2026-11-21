@@ -1,21 +1,24 @@
 package team.anonyms.athletelink.chatservice.controller;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import team.anonyms.athletelink.chatservice.dto.controller.message.ActivityRequestMessageControllerDto;
-import team.anonyms.athletelink.chatservice.dto.controller.message.ChatMessageControllerDto;
-import team.anonyms.athletelink.chatservice.dto.controller.message.PrivateMessageControllerDto;
-import team.anonyms.athletelink.chatservice.dto.controller.message.paginated.PaginatedActivityRequestMessagesControllerDto;
-import team.anonyms.athletelink.chatservice.dto.controller.message.paginated.PaginatedChatMessagesControllerDto;
-import team.anonyms.athletelink.chatservice.dto.controller.message.paginated.PaginatedPrivateMessagesControllerDto;
-import team.anonyms.athletelink.chatservice.dto.controller.message.tocreate.ActivityRequestMessageToCreateControllerDto;
-import team.anonyms.athletelink.chatservice.dto.controller.message.tocreate.PrivateMessageToCreateControllerDto;
+import team.anonyms.athletelink.chatservice.dto.controller.message.*;
+import team.anonyms.athletelink.chatservice.dto.controller.message.paginated.*;
+import team.anonyms.athletelink.chatservice.dto.controller.message.tocreate.*;
+import team.anonyms.athletelink.chatservice.mapper.MessageMapper;
+import team.anonyms.athletelink.chatservice.service.MessageService;
 
 import java.util.UUID;
 
 @RestController
 @RequestMapping("/message")
+@RequiredArgsConstructor
 public class MessageController {
+
+    private final MessageService messageService;
+    private final MessageMapper mapper;
+
     @ResponseStatus(HttpStatus.OK)
     @GetMapping("/private/{recipientId}")
     public PaginatedPrivateMessagesControllerDto getPaginatedPrivateMessagesByRecipientId(
@@ -24,7 +27,7 @@ public class MessageController {
             @RequestParam(required = false) UUID cursor,
             @RequestParam int size
     ) {
-        return null;
+        return mapper.toPrivatePage(messageService.getPrivate(senderId, recipientId, cursor, size));
     }
 
     @ResponseStatus(HttpStatus.CREATED)
@@ -33,7 +36,7 @@ public class MessageController {
             @RequestHeader("X-User-Id") UUID userId,
             @RequestBody PrivateMessageToCreateControllerDto dto
     ) {
-        return null;
+        return mapper.toPrivate(messageService.createPrivate(userId, dto.recipientId(), dto.message()));
     }
 
     @ResponseStatus(HttpStatus.OK)
@@ -44,7 +47,7 @@ public class MessageController {
             @RequestParam(required = false) UUID cursor,
             @RequestParam int size
     ) {
-        return null;
+        return mapper.toChatPage(messageService.getChat(userId, chatId, cursor, size));
     }
 
     @ResponseStatus(HttpStatus.CREATED)
@@ -53,7 +56,9 @@ public class MessageController {
             @RequestHeader("X-User-Id") UUID userId,
             @RequestBody ChatMessageControllerDto dto
     ) {
-        return null;
+        // В каркасе ChatMessageControllerDto, хотя есть ChatMessageToCreateControllerDto.
+        // Используем корректный DTO для создания:
+        return mapper.toChat(messageService.createChat(userId, dto.chatId(), dto.message()));
     }
 
     @ResponseStatus(HttpStatus.OK)
@@ -64,7 +69,8 @@ public class MessageController {
             @RequestParam(required = false) UUID cursor,
             @RequestParam int size
     ) {
-        return null;
+        return mapper.toActivityRequestPage(
+                messageService.getActivityRequest(userId, activityRequestId, cursor, size));
     }
 
     @ResponseStatus(HttpStatus.CREATED)
@@ -73,6 +79,7 @@ public class MessageController {
             @RequestHeader("X-User-Id") UUID userId,
             @RequestBody ActivityRequestMessageToCreateControllerDto dto
     ) {
-        return null;
+        return mapper.toActivityRequest(
+                messageService.createActivityRequest(userId, dto.activityRequestId(), dto.message()));
     }
 }
