@@ -16,14 +16,31 @@ public interface MessageRepository extends JpaRepository<Message, UUID> {
     @Query("""
         SELECT m FROM Message m
         WHERE m.source = :source AND m.sourceId = :sourceId
-          AND (:cursorCreatedAt IS NULL OR
-               m.createdAt < :cursorCreatedAt OR
+          AND (m.createdAt < :cursorCreatedAt OR
                (m.createdAt = :cursorCreatedAt AND m.id < :cursorId))
         ORDER BY m.createdAt DESC, m.id DESC
         """)
     List<Message> findPage(
             @Param("source") Source source,
             @Param("sourceId") UUID sourceId,
+            @Param("cursorCreatedAt") Instant cursorCreatedAt,
+            @Param("cursorId") UUID cursorId,
+            Pageable pageable
+    );
+
+    @Query("""
+        SELECT m FROM Message m
+        WHERE m.source = :source
+          AND ((m.senderId = :userId AND m.sourceId = :otherUserId)
+            OR (m.senderId = :otherUserId AND m.sourceId = :userId))
+          AND (m.createdAt < :cursorCreatedAt OR
+               (m.createdAt = :cursorCreatedAt AND m.id < :cursorId))
+        ORDER BY m.createdAt DESC, m.id DESC
+        """)
+    List<Message> findConversationPage(
+            @Param("source") Source source,
+            @Param("userId") UUID userId,
+            @Param("otherUserId") UUID otherUserId,
             @Param("cursorCreatedAt") Instant cursorCreatedAt,
             @Param("cursorId") UUID cursorId,
             Pageable pageable

@@ -1,11 +1,13 @@
 package team.anonyms.athletelink.chatservice.controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import team.anonyms.athletelink.chatservice.dto.controller.message.*;
 import team.anonyms.athletelink.chatservice.dto.controller.message.paginated.*;
 import team.anonyms.athletelink.chatservice.dto.controller.message.tocreate.*;
+import team.anonyms.athletelink.chatservice.enums.UserRole;
 import team.anonyms.athletelink.chatservice.mapper.MessageMapper;
 import team.anonyms.athletelink.chatservice.service.MessageService;
 
@@ -34,7 +36,7 @@ public class MessageController {
     @PostMapping("/private")
     public PrivateMessageControllerDto createPrivateMessage(
             @RequestHeader("X-User-Id") UUID userId,
-            @RequestBody PrivateMessageToCreateControllerDto dto
+            @RequestBody @Valid PrivateMessageToCreateControllerDto dto
     ) {
         return mapper.toPrivate(messageService.createPrivate(userId, dto.recipientId(), dto.message()));
     }
@@ -65,21 +67,23 @@ public class MessageController {
     @GetMapping("/activity-request/{activityRequestId}")
     public PaginatedActivityRequestMessagesControllerDto getPaginatedActivityRequestMessagesByActivityRequestId(
             @RequestHeader("X-User-Id") UUID userId,
+            @RequestHeader(value = "X-User-Role", required = false) UserRole userRole,
             @PathVariable UUID activityRequestId,
             @RequestParam(required = false) UUID cursor,
             @RequestParam int size
     ) {
         return mapper.toActivityRequestPage(
-                messageService.getActivityRequest(userId, activityRequestId, cursor, size));
+                messageService.getActivityRequest(userId, userRole, activityRequestId, cursor, size));
     }
 
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping("/activity-request")
     public ActivityRequestMessageControllerDto createActivityRequestMessage(
             @RequestHeader("X-User-Id") UUID userId,
-            @RequestBody ActivityRequestMessageToCreateControllerDto dto
+            @RequestHeader(value = "X-User-Role", required = false) UserRole userRole,
+            @RequestBody @Valid ActivityRequestMessageToCreateControllerDto dto
     ) {
-        return mapper.toActivityRequest(
-                messageService.createActivityRequest(userId, dto.activityRequestId(), dto.message()));
+        return mapper.toActivityRequest(messageService.createActivityRequest(
+                userId, userRole, dto.activityRequestId(), dto.message()));
     }
 }

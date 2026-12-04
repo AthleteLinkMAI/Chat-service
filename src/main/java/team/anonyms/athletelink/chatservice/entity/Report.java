@@ -4,6 +4,8 @@ import java.time.Instant;
 import java.util.UUID;
 
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -47,13 +49,13 @@ public class Report {
 
 	@NotNull
 	@Enumerated(EnumType.STRING)
+	@JdbcTypeCode(SqlTypes.NAMED_ENUM)
 	private Violation violation;
 
 	@NotNull 
 	private String description;
 
-	@NotNull
-	@CreationTimestamp 
+	@CreationTimestamp
 	private  Instant createdAt;
 
 	private UUID closedBy;

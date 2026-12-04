@@ -4,8 +4,12 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Service;
-import team.anonyms.athletelink.chatservice.dto.service.kafka.ActivityRequestChange;
+import team.anonyms.athletelink.chatservice.dto.service.kafka.FriendsChange;
 import team.anonyms.athletelink.chatservice.dto.service.kafka.ProfileChange;
+import team.anonyms.athletelink.chatservice.dto.service.kafka.RequestParticipantChange;
+import team.anonyms.athletelink.chatservice.service.FriendsSnapshotService;
+import team.anonyms.athletelink.chatservice.service.ParticipantSnapshotService;
+import team.anonyms.athletelink.chatservice.service.ProfileSnapshotService;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 
@@ -14,26 +18,25 @@ import tools.jackson.databind.ObjectMapper;
 @Slf4j
 public class KafkaConsumerService {
 
-    private static final String ACTIVITY_REQUEST_STARTED = "ACTIVITY_REQUEST_STARTED";
-    private static final String PROFILE_CHANGED = "PROFILE_CHANGED";
-
     private final ObjectMapper objectMapper;
     private final ParticipantSnapshotService participantSnapshotService;
     private final ProfileSnapshotService profileSnapshotService;
+    private final FriendsSnapshotService friendsSnapshotService;
 
     @KafkaListener(
             topics = "${app.kafka.topics.request-participant-changes}",
             groupId = "${spring.application.name}"
     )
-    public void receiveActivityRequestChange(String json) {
+    public void receiveRequestParticipantChange(String json) {
         String eventType = readType(json);
-        if (!ACTIVITY_REQUEST_STARTED.equals(eventType)) {
-            log.atDebug().setMessage("Ignoring unrelated request-participant event")
+        switch (eventType) {
+            case RequestParticipantChange.JOINED ->
+                    participantSnapshotService.recordParticipant(parse(json, RequestParticipantChange.class));
+            case RequestParticipantChange.LEFT ->
+                    participantSnapshotService.removeParticipant(parse(json, RequestParticipantChange.class));
+            default -> log.atDebug().setMessage("Ignoring unrelated request-participant event")
                     .addKeyValue("eventType", eventType).log();
-            return;
         }
-        ActivityRequestChange event = parse(json, ActivityRequestChange.class);
-        participantSnapshotService.recordParticipant(event);
     }
 
     @KafkaListener(
@@ -42,13 +45,27 @@ public class KafkaConsumerService {
     )
     public void receiveProfileChange(String json) {
         String eventType = readType(json);
-        if (!PROFILE_CHANGED.equals(eventType)) {
+        if (!ProfileChange.PROFILE_CHANGED.equals(eventType)) {
             log.atDebug().setMessage("Ignoring unrelated profile event")
                     .addKeyValue("eventType", eventType).log();
             return;
         }
         ProfileChange event = parse(json, ProfileChange.class);
         profileSnapshotService.recordProfile(event);
+    }
+
+    @KafkaListener(
+            topics = "${app.kafka.topics.friends-changes}",
+            groupId = "${spring.application.name}"
+    )
+    public void receiveFriendsChange(String json) {
+        String eventType = readType(json);
+        switch (eventType) {
+            case FriendsChange.CREATE -> friendsSnapshotService.recordFriendship(parse(json, FriendsChange.class));
+            case FriendsChange.DELETE -> friendsSnapshotService.removeFriendship(parse(json, FriendsChange.class));
+            default -> log.atDebug().setMessage("Ignoring unrelated friends event")
+                    .addKeyValue("eventType", eventType).log();
+        }
     }
 
     private String readType(String json) {

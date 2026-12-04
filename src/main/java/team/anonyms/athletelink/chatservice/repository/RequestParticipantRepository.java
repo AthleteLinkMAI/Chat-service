@@ -33,6 +33,16 @@ public interface RequestParticipantRepository extends JpaRepository<RequestParti
 	@Transactional
 	@Modifying
 	@Query(value = """
+		DELETE FROM request_participants
+		WHERE user_id = :userId AND activity_request_id = :activityRequestId
+		""", nativeQuery = true)
+	void deleteIfPresent(@Param("userId") UUID userId,
+						 @Param("activityRequestId") UUID activityRequestId
+	);
+
+	@Transactional
+	@Modifying
+	@Query(value = """
 		DELETE FROM RequestParticipants rp WHERE rp.userId = :userId
 		""", nativeQuery = true)
 	void deleteAllByUserId(@Param("userId") UUID userId);

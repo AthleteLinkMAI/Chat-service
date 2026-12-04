@@ -57,7 +57,7 @@ public class ReportService {
                 .activityRequestId(dto.activityRequestId())
                 .messageId(dto.messageId())
                 .violation(dto.violation())
-                .description(dto.description() != null ? dto.description() : "")
+                .description(dto.description())
                 .build();
         return reportRepository.save(report);
     }

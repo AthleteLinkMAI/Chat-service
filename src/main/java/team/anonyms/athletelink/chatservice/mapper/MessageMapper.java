@@ -22,12 +22,24 @@ public class MessageMapper {
         return new PrivateMessageControllerDto(m.getId(), m.getSenderId(), m.getSourceId(), m.getMessage(), m.getCreatedAt());
     }
 
+    public PrivateMessageControllerDto toPrivate(MessagesPage.MessageView m) {
+        return new PrivateMessageControllerDto(m.id(), m.senderId(), m.sourceId(), m.message(), m.createdAt());
+    }
+
     public ChatMessageControllerDto toChat(Message m) {
         return new ChatMessageControllerDto(m.getId(), m.getSenderId(), m.getSourceId(), m.getMessage(), m.getCreatedAt());
     }
 
     public ActivityRequestMessageControllerDto toActivityRequest(Message m) {
         return new ActivityRequestMessageControllerDto(m.getId(), m.getSenderId(), m.getSourceId(), m.getMessage(), m.getCreatedAt());
+    }
+
+    public ActivityRequestMessageControllerDto toActivityRequest(MessagesPage.MessageView m) {
+        return new ActivityRequestMessageControllerDto(m.id(), m.senderId(), m.sourceId(), m.message(), m.createdAt());
+    }
+
+    public ChatMessageControllerDto toChat(MessagesPage.MessageView m) {
+        return new ChatMessageControllerDto(m.id(), m.senderId(), m.sourceId(), m.message(), m.createdAt());
     }
 
     public PaginatedPrivateMessagesControllerDto toPrivatePage(MessagesPage page) {

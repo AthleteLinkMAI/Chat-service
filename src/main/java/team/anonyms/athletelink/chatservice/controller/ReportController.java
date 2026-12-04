@@ -1,5 +1,6 @@
 package team.anonyms.athletelink.chatservice.controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -53,7 +54,7 @@ public class ReportController {
     @PostMapping
     public ReportControllerDto report(
             @RequestHeader("X-User-Id") UUID reportedId,
-            @RequestBody ReportToCreate reportToCreate
+            @RequestBody @Valid ReportToCreate reportToCreate
     ) {
         return mapper.toReport(reportService.create(reportedId, reportToCreate));
     }

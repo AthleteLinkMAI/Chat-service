@@ -36,6 +36,16 @@ public interface FriendsRepository extends JpaRepository<Friends, FriendsId> {
 		""", nativeQuery = true)
 	void insertIfAbsent(@Param("a") UUID a,
 						@Param("b") UUID b);
+
+	/** Pairs are stored ordered (user_id < friend_id), so either order of a and b finds them. */
+	@Transactional
+	@Modifying
+	@Query(value = """
+		DELETE FROM friends
+		WHERE user_id = LEAST(:a, :b) AND friend_id = GREATEST(:a, :b)
+		""", nativeQuery = true)
+	void deleteBetween(@Param("a") UUID a,
+					   @Param("b") UUID b);
 	
 	@Transactional
 	@Modifying

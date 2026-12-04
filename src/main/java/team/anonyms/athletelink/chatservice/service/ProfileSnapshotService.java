@@ -12,7 +12,6 @@ import team.anonyms.athletelink.chatservice.repository.ProfileRepository;
 @RequiredArgsConstructor
 @Slf4j
 public class ProfileSnapshotService {
-
     private final ProfileRepository profileRepository;
 
     @Transactional
@@ -20,7 +19,7 @@ public class ProfileSnapshotService {
         MessagePolicy policy = event.messagePolicy() != null
                 ? event.messagePolicy()
                 : MessagePolicy.EVERYBODY;
-        profileRepository.insertIfAbsent(event.userId(), policy);
+        profileRepository.upsert(event.userId(), policy.name());
         log.atDebug().setMessage("Profile snapshot recorded")
                 .addKeyValue("userId", event.userId())
                 .addKeyValue("messagePolicy", policy)

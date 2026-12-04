@@ -5,7 +5,7 @@ CREATE TYPE violation_type as ENUM(
 
 CREATE TYPE message_policy_enum as ENUM(
 	'NO_ONE',
-    'ONLY_FRIEND',
+    'ONLY_FRIENDS',
     'EVERYBODY'
 );
 
@@ -16,9 +16,9 @@ CREATE TYPE chat_user_role as ENUM(
 
 CREATE TYPE source_type as ENUM(
 	'CHAT',
-	'USER'
+	'USER',
+    'ACTIVITY_REQUEST'
 );
-
 
 CREATE TABLE request_participants(
 	user_id					UUID				NOT NULL,

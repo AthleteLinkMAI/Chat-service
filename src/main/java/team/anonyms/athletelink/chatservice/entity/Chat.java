@@ -33,7 +33,6 @@ public class Chat {
 	@NotNull
 	private String name;
 
-	@NotNull 
 	@CreationTimestamp
 	private Instant createdAt;
 }
